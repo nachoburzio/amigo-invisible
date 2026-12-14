@@ -280,7 +280,7 @@ function pintarEnvios(){
     const link = base + '#v=' + s.codigo;
     const texto = st.msg.replaceAll('{nombre}', s.n).replaceAll('{link}', link);
     const tel = normalizarTel(s.t);
-    const wa = 'https://wa.me/' + tel + '?text=' + encodeURIComponent(texto);
+    const wa = 'https://api.whatsapp.com/send?phone=' + tel + '&text=' + encodeURIComponent(texto);
     const d=document.createElement('div'); d.className='envio';
     d.innerHTML = `<div><div class="nom">${esc(s.n)}</div><div class="tel">+${esc(tel)} ${st.enviados[s.n]?'<span class="ok">· ✓ enviado</span>':''}</div></div>
       <button class="btn ghost chico">🔗 Copiar</button>
