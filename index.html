@@ -96,6 +96,28 @@
   .dato{background:rgba(255,255,255,.1);color:var(--crema);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:8px 14px;font-weight:700}
   .secreto{color:#cfe5da;font-size:14px;margin-top:18px}
   .confeti{position:fixed;top:-20px;font-size:22px;z-index:5;pointer-events:none;animation:caer linear forwards}
+  /* trineo que cruza el cielo */
+  .trineo{position:fixed;top:12vh;left:0;z-index:6;pointer-events:none;display:flex;align-items:flex-end;gap:2px;
+    font-size:42px;white-space:nowrap;animation:volar 4.2s cubic-bezier(.4,.1,.6,.9) forwards}
+  .trineo span{display:inline-block;animation:galope .35s ease-in-out infinite alternate}
+  .trineo span:nth-child(2){animation-delay:.12s}
+  .trineo .s{position:relative;font-size:48px;animation-delay:.2s}
+  .trineo .s b{position:absolute;left:8px;top:-26px;font-size:36px}
+  .trineo .estela{font-size:20px;opacity:.85;letter-spacing:4px}
+  @keyframes volar{from{transform:translate(110vw,8vh) rotate(-6deg)}to{transform:translate(-120%,-4vh) rotate(-6deg)}}
+  @keyframes galope{to{transform:translateY(-7px)}}
+  /* Papá Noel que asoma y saluda */
+  .noel{position:fixed;right:4vw;bottom:-180px;z-index:7;pointer-events:none;text-align:center;
+    animation:asoma 4.8s ease-in-out .5s forwards}
+  .noel .cara{font-size:110px;line-height:1;display:inline-block;animation:saludo .5s ease-in-out 1.2s 6 alternate;transform-origin:50% 90%}
+  .noel .globo{background:#fff;color:var(--rojo);font-family:"Mountains of Christmas",cursive;font-size:30px;font-weight:700;
+    border-radius:18px;padding:6px 14px;margin-bottom:6px;box-shadow:0 6px 18px rgba(0,0,0,.3);position:relative}
+  .noel .globo:after{content:"";position:absolute;bottom:-10px;left:50%;margin-left:-8px;border:8px solid transparent;border-top-color:#fff;border-bottom:0}
+  @keyframes asoma{0%{bottom:-180px}18%,80%{bottom:10px}100%{bottom:-200px}}
+  @keyframes saludo{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+  .musica{position:fixed;top:14px;right:14px;z-index:8;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.3);
+    background:rgba(0,0,0,.25);color:#fff;font-size:20px;cursor:pointer}
+  @media (prefers-reduced-motion: reduce){.trineo,.noel{display:none}}
   @keyframes caer{to{transform:translateY(110vh) rotate(540deg)}}
 </style>
 </head>
@@ -114,7 +136,7 @@
       <input id="evNombre" placeholder="Navidad en familia 2026">
     </div>
     <div class="grid2">
-      <div><label for="evMonto">Presupuesto (opcional)</label><input id="evMonto" placeholder="$20.000"></div>
+      <div><label for="evMonto">Presupuesto (0 = no se muestra)</label><input id="evMonto" placeholder="$20.000"></div>
       <div><label for="evFecha">Fecha del intercambio (opcional)</label><input id="evFecha" placeholder="24/12"></div>
     </div>
   </section>
@@ -172,6 +194,7 @@
   </div>
   <div class="datos" id="revDatos"></div>
   <p class="secreto hidden" id="revSecreto">🤫 ¡Shhh! Es secreto. Guardá este link por si te olvidás.</p>
+  <button class="musica hidden" id="musica" aria-label="Silenciar música">🔊</button>
 </div>
 
 <div class="toast" id="toast"></div>
@@ -343,7 +366,7 @@ function initRev(codigo){
   document.title = '🎁 ' + (data.e || 'Amigo Invisible');
   $('#revHola').textContent = `¡Hola ${data.d}! 🎅`;
   $('#revQuien').textContent = data.r;
-  $('#revDatos').innerHTML = [data.m&&`💰 ${esc(data.m)}`, data.f&&`📅 ${esc(data.f)}`].filter(Boolean).map(t=>`<span class="dato">${t}</span>`).join('');
+  $('#revDatos').innerHTML = [montoVisible(data.m)&&`💰 ${esc(data.m)}`, data.f&&`📅 ${esc(data.f)}`].filter(Boolean).map(t=>`<span class="dato">${t}</span>`).join('');
   rascar();
 }
 function rascar(){
@@ -369,7 +392,7 @@ function rascar(){
     for(let i=3;i<px.length;i+=64){ tot++; if(px[i]===0) vacio++; }
     if(vacio/tot>.5){ listo=true; cv.style.opacity=0; setTimeout(()=>cv.remove(),650); festejo(); }
   };
-  cv.addEventListener('pointerdown',e=>{ dibujando=true; prev=null; cv.setPointerCapture(e.pointerId); trazo(pos(e)); });
+  cv.addEventListener('pointerdown',e=>{ musica.preparar(); dibujando=true; prev=null; cv.setPointerCapture(e.pointerId); trazo(pos(e)); });
   cv.addEventListener('pointermove',e=>{ if(dibujando) trazo(pos(e)); });
   ['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>{ dibujando=false; prev=null; chequear(); }));
 }
@@ -383,7 +406,63 @@ function festejo(){
     document.body.appendChild(s); setTimeout(()=>s.remove(),5000);
   }
   if(navigator.vibrate) navigator.vibrate([60,40,60]);
+  // trineo cruzando el cielo
+  const t=document.createElement('div'); t.className='trineo';
+  t.innerHTML='<span>🦌</span><span>🦌</span><span class="s">🛷<b>🎅</b></span><span class="estela">✨⭐✨⭐✨</span>';
+  document.body.appendChild(t); setTimeout(()=>t.remove(),4500);
+  // Papá Noel asomando
+  const n=document.createElement('div'); n.className='noel';
+  n.innerHTML='<div class="globo">¡Jo, jo, jo!</div><div class="cara">🎅</div>';
+  document.body.appendChild(n); setTimeout(()=>n.remove(),5600);
+  musica.tocar();
 }
+// "0", "$0", "$ 0,00" o vacío → no se muestra
+function montoVisible(m){ return !!m && /[1-9]/.test(String(m)); }
+
+/* ---------- música: Jingle Bells (dominio público) sintetizada, bajita ---------- */
+const musica = {
+  ctx:null, master:null, on:true, timer:null,
+  preparar(){
+    if(this.ctx){ this.ctx.resume(); return; }
+    try{
+      this.ctx = new (window.AudioContext||window.webkitAudioContext)();
+      this.master = this.ctx.createGain(); this.master.gain.value = 0.07;
+      this.master.connect(this.ctx.destination);
+    }catch{ this.ctx=null; }
+  },
+  campana(f, t, dur, vol=1){
+    const c=this.ctx, g=c.createGain(), o1=c.createOscillator(), o2=c.createOscillator(), g2=c.createGain();
+    o1.type='sine'; o1.frequency.value=f; o2.type='sine'; o2.frequency.value=f*2.01; g2.gain.value=.25;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01); g.gain.exponentialRampToValueAtTime(.001,t+Math.max(.35,dur*1.4));
+    o1.connect(g); o2.connect(g2); g2.connect(g); g.connect(this.master);
+    o1.start(t); o2.start(t); o1.stop(t+dur*1.5+.4); o2.stop(t+dur*1.5+.4);
+  },
+  tocar(){
+    if(!this.ctx || !this.on) return;
+    this.ctx.resume();
+    const N={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392,A3:220,G3:196,C5:523.25,D5:587.33,E5:659.25,F5:698.46,G5:783.99};
+    const A=[['E5',1],['E5',1],['E5',2],['E5',1],['E5',1],['E5',2],['E5',1],['G5',1],['C5',1.5],['D5',.5],['E5',4],
+             ['F5',1],['F5',1],['F5',1.5],['F5',.5],['F5',1],['E5',1],['E5',1],['E5',.5],['E5',.5]];
+    const mel=[...A,['E5',1],['D5',1],['D5',1],['E5',1],['D5',2],['G5',2],
+               ...A,['G5',1],['G5',1],['F5',1],['D5',1],['C5',4]];
+    const beat=.27; let t=this.ctx.currentTime+.15, b=0;
+    mel.forEach(([n,d])=>{ this.campana(N[n], t, d*beat, .9); t+=d*beat; });
+    // bajo suave en cada tiempo fuerte
+    const total=mel.reduce((s,[,d])=>s+d,0), bajos=['C4','G3','C4','G3','F4','C4','D4','G3'];
+    for(let i=0;i<total;i+=2){ this.campana(N[bajos[(i/4|0)%bajos.length]]/2, this.ctx.currentTime+.15+i*beat, beat*1.5, .5); }
+    $('#musica').classList.remove('hidden');
+    clearTimeout(this.timer);
+    this.vueltas=(this.vueltas||0)+1;
+    if(this.vueltas<3) this.timer=setTimeout(()=>this.tocar(), (total*beat+1.2)*1000);
+  },
+  alternar(){
+    this.on=!this.on;
+    if(this.ctx) this.master.gain.setTargetAtTime(this.on?.07:0, this.ctx.currentTime, .05);
+    $('#musica').textContent=this.on?'🔊':'🔇';
+    $('#musica').setAttribute('aria-label', this.on?'Silenciar música':'Activar música');
+  }
+};
+document.getElementById('musica').onclick=()=>musica.alternar();
 
 /* ---------- nieve ---------- */
 let copos=[];
